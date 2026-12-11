@@ -1,61 +1,89 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="gold">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="IronLog SQL" />
-  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-title" content="IronLog" />
+  <meta name="theme-color" content="#0c0c0d" />
   <link rel="manifest" href="./manifest.json" />
-  <title>IronLog — Offline SQLite Gym Tracker</title>
+  <title>IronLog — Offline SQLite Strength Club</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
   <style>
-    :root, [data-theme="dark"] {
-      --bg: #0b0f17;
-      --surface: #131926;
-      --surface-2: #1b2336;
-      --border: #26314a;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-fg: #082f49;
+    /* Theme 1: Obsidian & Molten Gold (Default) */
+    :root, [data-theme="gold"] {
+      --bg: #0c0c0d;
+      --surface: #151518;
+      --surface-2: #1f1f24;
+      --border: #2e2e36;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --accent: #f59e0b;
+      --accent-2: #d97706;
+      --accent-glow: rgba(245, 158, 11, 0.22);
+      --accent-fg: #180d00;
       --success: #22c55e;
       --warning: #f59e0b;
       --danger: #ef4444;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
 
-    [data-theme="amoled"] {
-      --bg: #000000;
-      --surface: #0c0c0e;
-      --surface-2: #16161a;
-      --border: #27272a;
+    /* Theme 2: Crimson Carbon */
+    [data-theme="crimson"] {
+      --bg: #09090b;
+      --surface: #131316;
+      --surface-2: #1c1c21;
+      --border: #2c2c35;
       --text: #fafafa;
       --text-muted: #a1a1aa;
-      --accent: #a855f7;
+      --accent: #ef4444;
+      --accent-2: #b91c1c;
+      --accent-glow: rgba(239, 68, 68, 0.22);
       --accent-fg: #ffffff;
-      --success: #10b981;
+      --success: #22c55e;
       --warning: #f59e0b;
       --danger: #f43f5e;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
 
-    [data-theme="ember"] {
-      --bg: #120d0a;
-      --surface: #1c1410;
-      --surface-2: #291d17;
-      --border: #3f2c22;
-      --text: #fef3c7;
-      --text-muted: #d6b899;
-      --accent: #f97316;
-      --accent-fg: #1c0a00;
-      --success: #4ade80;
+    /* Theme 3: Cyber Telemetry Cyan */
+    [data-theme="cyan"] {
+      --bg: #07090e;
+      --surface: #101520;
+      --surface-2: #182030;
+      --border: #263248;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #00e5ff;
+      --accent-2: #0284c7;
+      --accent-glow: rgba(0, 229, 255, 0.2);
+      --accent-fg: #041e2b;
+      --success: #a3e635;
       --warning: #facc15;
       --danger: #fb7185;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
 
+    /* Theme 4: Emerald Titanium */
+    [data-theme="emerald"] {
+      --bg: #090d0b;
+      --surface: #121916;
+      --surface-2: #1a2420;
+      --border: #293832;
+      --text: #f0fdf4;
+      --text-muted: #9ca3af;
+      --accent: #10b981;
+      --accent-2: #059669;
+      --accent-glow: rgba(16, 185, 129, 0.22);
+      --accent-fg: #032218;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Theme 5: Daylight Studio */
     [data-theme="light"] {
       --bg: #f1f5f9;
       --surface: #ffffff;
@@ -63,30 +91,35 @@
       --border: #cbd5e1;
       --text: #0f172a;
       --text-muted: #475569;
-      --accent: #0284c7;
+      --accent: #d97706;
+      --accent-2: #b45309;
+      --accent-glow: rgba(217, 119, 6, 0.14);
       --accent-fg: #ffffff;
       --success: #16a34a;
       --warning: #d97706;
       --danger: #dc2626;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
-      transition: background 0.2s, color 0.2s;
+      padding-bottom: 98px;
+      transition: background 0.25s, color 0.25s;
     }
 
-    /* Top Bar & Timer */
+    /* Header */
     header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: var(--surface);
+      background: rgba(12, 12, 13, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 10px 16px;
       display: flex;
@@ -95,24 +128,29 @@
       justify-content: space-between;
       gap: 10px;
     }
+    [data-theme="light"] header { background: rgba(255, 255, 255, 0.88); }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: -0.02em;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      text-transform: uppercase;
     }
 
-    .badge-sqlite {
+    .pill-tag {
       font-size: 0.68rem;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--accent);
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-weight: 600;
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
 
     .header-controls {
@@ -122,145 +160,188 @@
       flex-wrap: wrap;
     }
 
-    select, input, button, textarea {
+    select, input, button {
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: var(--text);
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 8px 11px;
       outline: none;
     }
-
     input:focus, select:focus { border-color: var(--accent); }
 
     button {
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.08s, opacity 0.15s;
+      transition: transform 0.08s, box-shadow 0.15s, border-color 0.15s;
     }
-    button:active { transform: scale(0.97); }
-    button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-    button.success { background: var(--success); color: #052e16; border-color: var(--success); }
-    button.warning { background: var(--warning); color: #271500; border-color: var(--warning); }
-    button.danger { background: var(--danger); color: #ffffff; border-color: var(--danger); }
-    button.sm { padding: 5px 10px; font-size: 0.82rem; border-radius: 8px; }
+    button:active { transform: scale(0.96); }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-fg);
+      border: none;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+    button.ghost { background: var(--surface-2); border: 1px solid var(--border); }
+    button.danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    button.sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
 
-    /* Workout Timer Bar */
-    .timer-bar {
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .timer-display {
-      font-variant-numeric: tabular-nums;
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .status-dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: var(--text-muted);
-    }
-    .status-dot.running { background: var(--success); box-shadow: 0 0 8px var(--success); }
-    .status-dot.paused { background: var(--warning); }
-
-    /* Layout Container */
     main {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px 16px;
     }
 
     .view { display: none; }
     .view.active { display: block; }
 
+    /* Luxury Brushed Card */
     .card {
-      background: var(--surface);
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 140%);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 15px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
     }
+    [data-theme="light"] .card { background: var(--surface); border-top-color: var(--border); }
 
     .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .card-title { font-weight: 700; font-size: 1rem; margin: 0; }
-    .muted { color: var(--text-muted); font-size: 0.84rem; }
-
-    /* Muscle Hero Strip (2+ variations highlight) */
-    .muscle-strip {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 4px;
       margin-bottom: 12px;
     }
-    .muscle-badge-card {
-      flex: 0 0 auto;
+    .card-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .muted { color: var(--text-muted); font-size: 0.83rem; }
+
+    /* Active Session Timer Card with SVG Ring */
+    .session-card {
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--surface), var(--surface-2));
+      border: 1px solid var(--border);
+      box-shadow: 0 0 0 1px var(--accent-glow), var(--shadow);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .timer-left { display: flex; align-items: center; gap: 14px; }
+    .ring-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 54px; height: 54px; }
+    .ring-bg { fill: none; stroke: var(--border); stroke-width: 4.5; }
+    .ring-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 144.5;
+      stroke-dashoffset: 144.5;
+      transition: stroke-dashoffset 0.5s linear;
+    }
+    .timer-digits {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      text-shadow: 0 0 18px var(--accent-glow);
+      line-height: 1.05;
+    }
+    .timer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Today's Dominance Banner (Volume-Driven) */
+    .dominance-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(120deg, var(--surface) 45%, var(--accent-glow) 100%);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .dom-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .dom-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 3px 0 6px;
+    }
+    .dom-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .dom-chip {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
     }
-    .muscle-badge-card.featured {
-      border-color: var(--accent);
-      background: linear-gradient(135deg, var(--surface-2), rgba(56, 189, 248, 0.12));
+    .dominance-svg-box svg {
+      width: 68px;
+      height: 86px;
+      filter: drop-shadow(0 0 12px var(--accent-glow));
     }
-    .muscle-badge-card svg { width: 42px; height: 42px; flex-shrink: 0; }
 
-    /* Searchable Combobox */
-    .combobox-wrap { position: relative; width: 100%; }
-    .combobox-input { width: 100%; padding-right: 34px; }
+    /* Searchable Combobox & Explicit Manage Button */
+    .search-row { display: flex; gap: 8px; align-items: stretch; }
+    .combobox-wrap { position: relative; flex: 1; }
+    .combobox-input { width: 100%; height: 42px; padding-left: 14px; }
     .combobox-dropdown {
       position: absolute;
-      left: 0; right: 0; top: calc(100% + 4px);
-      max-height: 290px;
+      left: 0; right: 0; top: calc(100% + 6px);
+      max-height: 310px;
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--accent);
-      border-radius: 12px;
-      z-index: 50;
+      border-radius: 14px;
+      z-index: 60;
       box-shadow: var(--shadow);
       display: none;
     }
     .combobox-dropdown.open { display: block; }
     .combo-group-label {
       padding: 6px 12px;
-      font-size: 0.74rem;
-      font-weight: 700;
+      font-size: 0.72rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
+      letter-spacing: 0.06em;
       background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
       position: sticky;
       top: 0;
     }
+    .color-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
     .combo-item {
-      padding: 10px 12px;
+      padding: 10px 14px;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
@@ -268,24 +349,52 @@
       border-bottom: 1px solid var(--border);
     }
     .combo-item:hover { background: var(--surface-2); }
-    .combo-create-box {
-      padding: 12px;
-      background: var(--surface-2);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .combo-create-box { padding: 12px; background: var(--surface-2); display: flex; flex-direction: column; gap: 8px; }
 
-    /* Collapsible Exercise Accordion */
-    .exercise-item {
+    /* Grouped Category Sections */
+    .category-group-block {
+      margin-bottom: 16px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface-2);
-      margin-bottom: 10px;
+      background: var(--surface);
       overflow: hidden;
     }
+    .category-group-header {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+    }
+    .category-group-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Exercise Accordion Card */
+    .exercise-item {
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .exercise-item.pr-highlight {
+      box-shadow: 0 0 0 1px var(--accent), 0 4px 18px var(--accent-glow);
+    }
     .exercise-summary {
-      padding: 12px 14px;
+      padding: 11px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -293,77 +402,129 @@
       cursor: pointer;
       user-select: none;
     }
-    .exercise-summary-left { display: flex; flex-direction: column; gap: 3px; }
-    .exercise-name { font-weight: 700; font-size: 0.98rem; }
-    .exercise-meta { font-size: 0.8rem; color: var(--text-muted); }
+    .exercise-name { font-weight: 800; font-size: 0.96rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pr-crown {
+      font-size: 0.7rem;
+      background: var(--accent);
+      color: var(--accent-fg);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 900;
+    }
+    .exercise-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
     .exercise-body {
       display: none;
-      padding: 12px 14px;
+      padding: 12px;
       border-top: 1px solid var(--border);
       background: var(--surface);
     }
     .exercise-item.expanded .exercise-body { display: block; }
-    .chevron { transition: transform 0.2s; font-size: 0.85rem; color: var(--text-muted); }
+    .chevron { transition: transform 0.2s; font-size: 0.82rem; color: var(--text-muted); }
     .exercise-item.expanded .chevron { transform: rotate(180deg); }
+
+    /* Tactile Plate Steppers */
+    .plate-stepper-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .stepper-group { display: flex; align-items: center; gap: 6px; }
+    .plate-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1.5px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+    }
+    .stepper-input {
+      width: 68px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 7px 4px;
+    }
 
     .set-row {
       display: grid;
-      grid-template-columns: 42px 1fr 1fr 38px;
+      grid-template-columns: 38px 1fr 1fr 36px;
       gap: 8px;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
     .set-num {
-      font-weight: 700;
-      font-size: 0.82rem;
-      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--accent);
       text-align: center;
       background: var(--surface-2);
+      border: 1px solid var(--border);
       padding: 7px 0;
       border-radius: 8px;
     }
-    .add-set-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .add-set-bar input { width: 100%; min-width: 0; }
 
-    /* Responsive Grid for Desktop */
-    .split-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
+    /* Modal Dialog for Exercise & Category Manager */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-    @media (min-width: 820px) {
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+    .swatch-btn {
+      width: 28px; height: 28px; border-radius: 50%; padding: 0;
+      border: 2px solid transparent;
+    }
+    .swatch-btn.active { border-color: #ffffff; transform: scale(1.15); }
+
+    /* Responsive Desktop Split */
+    .split-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 840px) {
       .split-grid { grid-template-columns: 1.05fr 1fr; align-items: start; }
-      nav.bottom-nav {
+      nav.floating-dock {
         position: static;
-        border-top: none;
-        background: transparent;
-        padding: 0;
+        transform: none;
+        width: auto;
+        max-width: none;
+        margin: 0 auto 14px;
       }
       body { padding-bottom: 24px; }
     }
 
     /* Calendar Grid */
-    .cal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      text-align: center;
-    }
-    .cal-dow { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); padding-bottom: 4px; }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .cal-dow { font-size: 0.74rem; font-weight: 800; color: var(--text-muted); padding-bottom: 4px; }
     .cal-day {
       aspect-ratio: 1 / 1;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       display: flex;
@@ -371,75 +532,68 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      position: relative;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.9rem;
     }
     .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
     .cal-day.today { border-color: var(--accent); }
     .cal-day.selected { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-    .cal-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--success);
-      margin-top: 3px;
-    }
+    .cal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 3px; }
     .cal-day.selected .cal-dot { background: var(--accent-fg); }
 
-    /* Stats & Reports */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    /* KPI & Tables */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-    .kpi-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .kpi-val { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
-    .kpi-lbl { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .kpi-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .kpi-val { font-size: 1.35rem; font-weight: 900; color: var(--accent); }
+    .kpi-lbl { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-    th, td {
-      text-align: left;
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    th { color: var(--text-muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 800; font-size: 0.74rem; text-transform: uppercase; }
 
-    /* Navigation */
-    nav.bottom-nav {
+    /* Floating Glassmorphic Dock */
+    nav.floating-dock {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 460px;
       z-index: 45;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
+      background: rgba(21, 21, 24, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
       display: flex;
       justify-content: space-around;
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      padding: 6px;
+      box-shadow: var(--shadow);
     }
+    [data-theme="light"] nav.floating-dock { background: rgba(255, 255, 255, 0.9); }
+
     .nav-btn {
       background: transparent;
       border: none;
       color: var(--text-muted);
+      flex: 1;
       flex-direction: column;
       gap: 2px;
-      font-size: 0.74rem;
-      padding: 6px 10px;
+      font-size: 0.72rem;
+      padding: 7px 6px;
+      border-radius: 999px;
     }
-    .nav-btn.active { color: var(--accent); }
+    .nav-btn.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
 
     canvas { width: 100%; height: 180px; display: block; }
 
     @media print {
-      header, .timer-bar, nav.bottom-nav, .no-print { display: none !important; }
+      header, .session-card, nav.floating-dock, .no-print { display: none !important; }
       body { background: #fff; color: #000; padding: 0; }
       .card { box-shadow: none; border: 1px solid #ccc; }
     }
@@ -450,79 +604,79 @@
   <header>
     <div class="brand">
       <span>IRONLOG</span>
-      <span class="badge-sqlite">SQLite Offline</span>
+      <span class="pill-tag">SQLite Offline</span>
     </div>
     <div class="header-controls">
       <input type="date" id="activeDateInput" title="Workout Date" />
-      <select id="unitSelect" title="Weight Unit">
+      <select id="unitSelect" title="Unit">
         <option value="kg">kg</option>
         <option value="lb">lb</option>
       </select>
-      <select id="themeSelect" title="Color Theme">
-        <option value="dark">Dark (Default)</option>
-        <option value="amoled">AMOLED Black</option>
-        <option value="ember">Ember Iron</option>
+      <select id="themeSelect" title="Theme">
+        <option value="gold">Molten Gold</option>
+        <option value="crimson">Crimson Carbon</option>
+        <option value="cyan">Cyber Cyan</option>
+        <option value="emerald">Emerald Titanium</option>
         <option value="light">Daylight</option>
       </select>
     </div>
   </header>
 
-  <!-- Persistent Workout Timer Bar -->
-  <div class="timer-bar">
-    <div class="timer-display">
-      <span id="timerDot" class="status-dot"></span>
-      <span id="timerClock">00:00:00</span>
-      <span id="timerStatusText" class="muted" style="font-size:0.8rem;">Ready</span>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button id="btnStartTimer" class="success sm">▶ Begin Workout</button>
-      <button id="btnPauseTimer" class="warning sm" style="display:none;">❚❚ Pause</button>
-      <button id="btnStopTimer" class="danger sm" style="display:none;">■ Stop & Save</button>
-    </div>
-  </div>
-
   <main>
+    <!-- Active Session Timer Card -->
+    <div class="session-card">
+      <div class="timer-left">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 54 54">
+            <circle class="ring-bg" cx="27" cy="27" r="23"></circle>
+            <circle class="ring-fg" id="timerRingProgress" cx="27" cy="27" r="23"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="dom-eyebrow" id="timerStatusText">SESSION READY</div>
+          <div class="timer-digits" id="timerClock">00:00:00</div>
+        </div>
+      </div>
+      <div class="timer-actions">
+        <button id="btnStartTimer" class="primary sm">▶ Begin Workout</button>
+        <button id="btnPauseTimer" class="ghost sm" style="display:none;">❚❚ Pause</button>
+        <button id="btnStopTimer" class="danger sm" style="display:none;">■ Stop & Save</button>
+      </div>
+    </div>
+
     <!-- VIEW 1: WORKOUT LOG -->
     <section id="view-log" class="view active">
-      <div id="logMuscleStrip" class="muscle-strip"></div>
+      <!-- Volume-driven Today's Dominance Banner -->
+      <div id="dominanceContainer"></div>
 
+      <!-- Add Exercise & Category Manager Bar -->
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Add Exercise to <span id="logDateLabel">Today</span></h2>
-          <button id="btnNewBodyPartModal" class="sm">+ Body Part</button>
+          <h2 class="card-title">Log Workout • <span id="logDateLabel">Today</span></h2>
+          <button id="btnOpenCatalogModal" class="ghost sm">+ Exercise / Category</button>
         </div>
 
-        <!-- Inline New Body Part Creator (hidden by default) -->
-        <div id="newBodyPartBox" style="display:none; margin-bottom:12px; padding:10px; background:var(--surface-2); border-radius:10px; border:1px solid var(--border);">
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" id="newBodyPartInput" placeholder="e.g. Forearms, Abs, Cardio" style="flex:1; min-width:160px;" />
-            <button id="btnSaveBodyPart" class="primary sm">Save Category</button>
-            <button id="btnCancelBodyPart" class="sm">Cancel</button>
+        <div class="search-row">
+          <div class="combobox-wrap" id="exerciseCombobox">
+            <input
+              type="text"
+              id="exerciseSearchInput"
+              class="combobox-input"
+              placeholder="Search exercise (e.g. Incline, Skull, Curl) or type new..."
+              autocomplete="off"
+            />
+            <div id="exerciseDropdown" class="combobox-dropdown"></div>
           </div>
-        </div>
-
-        <!-- Searchable Exercise Combobox -->
-        <div class="combobox-wrap" id="exerciseCombobox">
-          <input
-            type="text"
-            id="exerciseSearchInput"
-            class="combobox-input"
-            placeholder="Search exercise (e.g. Incline, Skull, Curl) or type new..."
-            autocomplete="off"
-          />
-          <div id="exerciseDropdown" class="combobox-dropdown"></div>
         </div>
         <div id="lastSessionBanner" class="muted" style="margin-top:8px;"></div>
       </div>
 
-      <!-- Collapsed-by-default Exercise List -->
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Logged Exercises (<span id="exerciseCount">0</span>)</h2>
-          <span id="daySummaryStats" class="muted">0 sets • 0 kg vol</span>
-        </div>
-        <div id="loggedExercisesList"></div>
+      <!-- Grouped by Body Part Category -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin: 4px 2px 10px;">
+        <span class="card-title">Today's Exercises (<span id="exerciseCount">0</span>)</span>
+        <span id="daySummaryStats" class="muted">0 sets • 0 kg vol</span>
       </div>
+      <div id="loggedExercisesGrouped"></div>
     </section>
 
     <!-- VIEW 2: CALENDAR & HISTORY -->
@@ -530,9 +684,9 @@
       <div class="split-grid">
         <div class="card">
           <div class="cal-header">
-            <button id="btnPrevMonth" class="sm">◀</button>
+            <button id="btnPrevMonth" class="ghost sm">◀</button>
             <strong id="calMonthLabel">Month Year</strong>
-            <button id="btnNextMonth" class="sm">▶</button>
+            <button id="btnNextMonth" class="ghost sm">▶</button>
           </div>
           <div class="cal-grid" id="calGrid"></div>
         </div>
@@ -542,7 +696,7 @@
             <h2 class="card-title" id="calSelectedTitle">Selected Date History</h2>
             <button id="btnJumpToDate" class="primary sm">Edit in Log</button>
           </div>
-          <div id="calMuscleStrip" class="muscle-strip"></div>
+          <div id="calDominanceContainer"></div>
           <div id="calDayMeta" class="muted" style="margin-bottom:10px;"></div>
           <div id="calDayExercises"></div>
         </div>
@@ -562,7 +716,7 @@
             </select>
           </div>
           <div style="display:flex; gap:8px;">
-            <button id="btnExportCSV" class="sm">Export CSV</button>
+            <button id="btnExportCSV" class="ghost sm">Export CSV</button>
             <button id="btnPrintReport" class="primary sm">Print / Save PDF</button>
           </div>
         </div>
@@ -573,13 +727,12 @@
       <div class="split-grid">
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">Volume & Variation Breakdown by Body Part</h3>
+            <h3 class="card-title">Volume & Variations by Category</h3>
           </div>
-          <div id="reportMuscleVisuals" class="muscle-strip"></div>
           <table>
             <thead>
               <tr>
-                <th>Body Part</th>
+                <th>Category</th>
                 <th>Sessions</th>
                 <th>Variations</th>
                 <th>Sets</th>
@@ -592,7 +745,7 @@
 
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">Top Lifts & Personal Records (Period)</h3>
+            <h3 class="card-title">Top Lifts & Personal Records</h3>
           </div>
           <table>
             <thead>
@@ -600,7 +753,7 @@
                 <th>Exercise</th>
                 <th>Best Set</th>
                 <th>Est. 1RM</th>
-                <th>Total Sets</th>
+                <th>Sets</th>
               </tr>
             </thead>
             <tbody id="reportPrTable"></tbody>
@@ -609,13 +762,13 @@
       </div>
     </section>
 
-    <!-- VIEW 4: BODY WEIGHT & SQLITE DATABASE BACKUP -->
+    <!-- VIEW 4: BODY WEIGHT & SQLITE BACKUP -->
     <section id="view-weight" class="view">
       <div class="split-grid">
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Body Weight Tracker</h2>
-            <span id="weightDeltaBadge" class="badge-sqlite">--</span>
+            <span id="weightDeltaBadge" class="pill-tag">--</span>
           </div>
           <div style="display:flex; gap:8px; margin-bottom:12px;">
             <input type="number" step="0.1" id="weightInput" placeholder="Enter body weight" style="flex:1;" />
@@ -627,10 +780,10 @@
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">SQLite Database & Offline Backup</h2>
+            <h2 class="card-title">SQLite Database Backup</h2>
           </div>
           <p class="muted">
-            All workouts, sets, custom exercises, and body weight logs are stored inside a genuine SQLite database persisted in your browser's IndexedDB.
+            Your workouts, custom categories, color tags, and body weight logs live inside an offline SQLite database persisted in IndexedDB.
           </p>
           <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
             <button id="btnExportDb" class="primary">⬇ Export SQLite Backup (.sqlite)</button>
@@ -644,12 +797,60 @@
     </section>
   </main>
 
-  <nav class="bottom-nav">
+  <!-- Floating Glassmorphic Dock -->
+  <nav class="floating-dock">
     <button class="nav-btn active" data-target="view-log">🏋️<span>Workout</span></button>
     <button class="nav-btn" data-target="view-calendar">📅<span>Calendar</span></button>
     <button class="nav-btn" data-target="view-reports">📊<span>Reports</span></button>
     <button class="nav-btn" data-target="view-weight">⚖️<span>Weight & DB</span></button>
   </nav>
+
+  <!-- Modal: Add/Edit Exercise & Body Part Categories with Color Picker -->
+  <div class="modal-backdrop" id="catalogModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 class="card-title">Manage Exercises & Body Part Colors</h3>
+        <button id="btnCloseCatalogModal" class="ghost sm">✕</button>
+      </div>
+
+      <!-- 1. Add New Exercise -->
+      <div style="background:var(--surface-2); padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:14px;">
+        <div style="font-weight:800; font-size:0.84rem; margin-bottom:8px; color:var(--accent);">1. ADD NEW EXERCISE</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <input type="text" id="modalNewExName" placeholder="Exercise name (e.g. Cable Bayesian Curl)" />
+          <select id="modalNewExCategory"></select>
+          <button id="btnModalSaveEx" class="primary sm">Save Exercise & Add to Workout</button>
+        </div>
+      </div>
+
+      <!-- 2. Create Body Part Category with Color -->
+      <div style="background:var(--surface-2); padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:14px;">
+        <div style="font-weight:800; font-size:0.84rem; margin-bottom:8px; color:var(--accent);">2. CREATE BODY PART CATEGORY</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <input type="text" id="modalNewCatName" placeholder="Category name (e.g. Forearms, Abs, Cardio)" />
+          <div class="muted">Pick category badge color:</div>
+          <div class="swatch-row" id="newCatSwatches"></div>
+          <input type="color" id="modalNewCatColor" value="#f59e0b" style="width:60px; height:34px; padding:2px;" />
+          <button id="btnModalSaveCat" class="primary sm">Create Category</button>
+        </div>
+      </div>
+
+      <!-- 3. Edit Existing Category Colors & Reassign Exercises -->
+      <div style="background:var(--surface-2); padding:12px; border-radius:12px; border:1px solid var(--border);">
+        <div style="font-weight:800; font-size:0.84rem; margin-bottom:8px; color:var(--accent);">3. EDIT CATEGORY COLORS & EXERCISE LABELS</div>
+        <div id="modalCategoryColorList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;" />
+        <div class="muted" style="margin-bottom:6px;">Reassign an existing exercise's category:</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <select id="modalReassignExSelect"></select>
+          <div style="display:flex; gap:8px;">
+            <select id="modalReassignCatSelect" style="flex:1;"></select>
+            <button id="btnModalReassignSave" class="ghost sm">Update Label</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="./app.js"></script>
 </body>
