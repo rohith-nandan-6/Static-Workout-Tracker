@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IronLog SQL" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>IronLog — Offline SQLite Gym Tracker</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0b0f17;
+      --surface: #131926;
+      --surface-2: #1b2336;
+      --border: #26314a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-fg: #082f49;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="amoled"] {
+      --bg: #000000;
+      --surface: #0c0c0e;
+      --surface-2: #16161a;
+      --border: #27272a;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --accent: #a855f7;
+      --accent-fg: #ffffff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #f43f5e;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+    }
+
+    [data-theme="ember"] {
+      --bg: #120d0a;
+      --surface: #1c1410;
+      --surface-2: #291d17;
+      --border: #3f2c22;
+      --text: #fef3c7;
+      --text-muted: #d6b899;
+      --accent: #f97316;
+      --accent-fg: #1c0a00;
+      --success: #4ade80;
+      --warning: #facc15;
+      --danger: #fb7185;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-fg: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Top Bar & Timer */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .badge-sqlite {
+      font-size: 0.68rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, input, button, textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    button.success { background: var(--success); color: #052e16; border-color: var(--success); }
+    button.warning { background: var(--warning); color: #271500; border-color: var(--warning); }
+    button.danger { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+    button.sm { padding: 5px 10px; font-size: 0.82rem; border-radius: 8px; }
+
+    /* Workout Timer Bar */
+    .timer-bar {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .status-dot.running { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .status-dot.paused { background: var(--warning); }
+
+    /* Layout Container */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title { font-weight: 700; font-size: 1rem; margin: 0; }
+    .muted { color: var(--text-muted); font-size: 0.84rem; }
+
+    /* Muscle Hero Strip (2+ variations highlight) */
+    .muscle-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+    .muscle-badge-card {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .muscle-badge-card.featured {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--surface-2), rgba(56, 189, 248, 0.12));
+    }
+    .muscle-badge-card svg { width: 42px; height: 42px; flex-shrink: 0; }
+
+    /* Searchable Combobox */
+    .combobox-wrap { position: relative; width: 100%; }
+    .combobox-input { width: 100%; padding-right: 34px; }
+    .combobox-dropdown {
+      position: absolute;
+      left: 0; right: 0; top: calc(100% + 4px);
+      max-height: 290px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      z-index: 50;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .combobox-dropdown.open { display: block; }
+    .combo-group-label {
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--surface-2);
+      position: sticky;
+      top: 0;
+    }
+    .combo-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .combo-item:hover { background: var(--surface-2); }
+    .combo-create-box {
+      padding: 12px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Collapsible Exercise Accordion */
+    .exercise-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .exercise-summary {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .exercise-summary-left { display: flex; flex-direction: column; gap: 3px; }
+    .exercise-name { font-weight: 700; font-size: 0.98rem; }
+    .exercise-meta { font-size: 0.8rem; color: var(--text-muted); }
+    .exercise-body {
+      display: none;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .exercise-item.expanded .exercise-body { display: block; }
+    .chevron { transition: transform 0.2s; font-size: 0.85rem; color: var(--text-muted); }
+    .exercise-item.expanded .chevron { transform: rotate(180deg); }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 42px 1fr 1fr 38px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .set-num {
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      background: var(--surface-2);
+      padding: 7px 0;
+      border-radius: 8px;
+    }
+    .add-set-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .add-set-bar input { width: 100%; min-width: 0; }
+
+    /* Responsive Grid for Desktop */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 820px) {
+      .split-grid { grid-template-columns: 1.05fr 1fr; align-items: start; }
+      nav.bottom-nav {
+        position: static;
+        border-top: none;
+        background: transparent;
+        padding: 0;
+      }
+      body { padding-bottom: 24px; }
+    }
+
+    /* Calendar Grid */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-dow { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); padding-bottom: 4px; }
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.today { border-color: var(--accent); }
+    .cal-day.selected { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    .cal-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--success);
+      margin-top: 3px;
+    }
+    .cal-day.selected .cal-dot { background: var(--accent-fg); }
+
+    /* Stats & Reports */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi-val { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+    .kpi-lbl { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--text-muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
+
+    /* Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 45;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.74rem;
+      padding: 6px 10px;
+    }
+    .nav-btn.active { color: var(--accent); }
+
+    canvas { width: 100%; height: 180px; display: block; }
+
+    @media print {
+      header, .timer-bar, nav.bottom-nav, .no-print { display: none !important; }
+      body { background: #fff; color: #000; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>IRONLOG</span>
+      <span class="badge-sqlite">SQLite Offline</span>
+    </div>
+    <div class="header-controls">
+      <input type="date" id="activeDateInput" title="Workout Date" />
+      <select id="unitSelect" title="Weight Unit">
+        <option value="kg">kg</option>
+        <option value="lb">lb</option>
+      </select>
+      <select id="themeSelect" title="Color Theme">
+        <option value="dark">Dark (Default)</option>
+        <option value="amoled">AMOLED Black</option>
+        <option value="ember">Ember Iron</option>
+        <option value="light">Daylight</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Persistent Workout Timer Bar -->
+  <div class="timer-bar">
+    <div class="timer-display">
+      <span id="timerDot" class="status-dot"></span>
+      <span id="timerClock">00:00:00</span>
+      <span id="timerStatusText" class="muted" style="font-size:0.8rem;">Ready</span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button id="btnStartTimer" class="success sm">▶ Begin Workout</button>
+      <button id="btnPauseTimer" class="warning sm" style="display:none;">❚❚ Pause</button>
+      <button id="btnStopTimer" class="danger sm" style="display:none;">■ Stop & Save</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- VIEW 1: WORKOUT LOG -->
+    <section id="view-log" class="view active">
+      <div id="logMuscleStrip" class="muscle-strip"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Add Exercise to <span id="logDateLabel">Today</span></h2>
+          <button id="btnNewBodyPartModal" class="sm">+ Body Part</button>
+        </div>
+
+        <!-- Inline New Body Part Creator (hidden by default) -->
+        <div id="newBodyPartBox" style="display:none; margin-bottom:12px; padding:10px; background:var(--surface-2); border-radius:10px; border:1px solid var(--border);">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="newBodyPartInput" placeholder="e.g. Forearms, Abs, Cardio" style="flex:1; min-width:160px;" />
+            <button id="btnSaveBodyPart" class="primary sm">Save Category</button>
+            <button id="btnCancelBodyPart" class="sm">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Searchable Exercise Combobox -->
+        <div class="combobox-wrap" id="exerciseCombobox">
+          <input
+            type="text"
+            id="exerciseSearchInput"
+            class="combobox-input"
+            placeholder="Search exercise (e.g. Incline, Skull, Curl) or type new..."
+            autocomplete="off"
+          />
+          <div id="exerciseDropdown" class="combobox-dropdown"></div>
+        </div>
+        <div id="lastSessionBanner" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Collapsed-by-default Exercise List -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Logged Exercises (<span id="exerciseCount">0</span>)</h2>
+          <span id="daySummaryStats" class="muted">0 sets • 0 kg vol</span>
+        </div>
+        <div id="loggedExercisesList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CALENDAR & HISTORY -->
+    <section id="view-calendar" class="view">
+      <div class="split-grid">
+        <div class="card">
+          <div class="cal-header">
+            <button id="btnPrevMonth" class="sm">◀</button>
+            <strong id="calMonthLabel">Month Year</strong>
+            <button id="btnNextMonth" class="sm">▶</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="calSelectedTitle">Selected Date History</h2>
+            <button id="btnJumpToDate" class="primary sm">Edit in Log</button>
+          </div>
+          <div id="calMuscleStrip" class="muscle-strip"></div>
+          <div id="calDayMeta" class="muted" style="margin-bottom:10px;"></div>
+          <div id="calDayExercises"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ANALYTICS & EXPORTABLE REPORTS -->
+    <section id="view-reports" class="view">
+      <div class="card no-print">
+        <div class="card-header" style="margin-bottom:0; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <strong>Report Period:</strong>
+            <select id="reportPeriodSelect">
+              <option value="weekly">Last 7 Days (Weekly)</option>
+              <option value="monthly" selected>Last 30 Days (Monthly)</option>
+              <option value="yearly">Last 365 Days (Yearly)</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="btnExportCSV" class="sm">Export CSV</button>
+            <button id="btnPrintReport" class="primary sm">Print / Save PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="reportKpis"></div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Volume & Variation Breakdown by Body Part</h3>
+          </div>
+          <div id="reportMuscleVisuals" class="muscle-strip"></div>
+          <table>
+            <thead>
+              <tr>
+                <th>Body Part</th>
+                <th>Sessions</th>
+                <th>Variations</th>
+                <th>Sets</th>
+                <th>Total Volume</th>
+              </tr>
+            </thead>
+            <tbody id="reportBodyPartTable"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Top Lifts & Personal Records (Period)</h3>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Exercise</th>
+                <th>Best Set</th>
+                <th>Est. 1RM</th>
+                <th>Total Sets</th>
+              </tr>
+            </thead>
+            <tbody id="reportPrTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: BODY WEIGHT & SQLITE DATABASE BACKUP -->
+    <section id="view-weight" class="view">
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Body Weight Tracker</h2>
+            <span id="weightDeltaBadge" class="badge-sqlite">--</span>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <input type="number" step="0.1" id="weightInput" placeholder="Enter body weight" style="flex:1;" />
+            <button id="btnLogWeight" class="primary">Log Weight</button>
+          </div>
+          <canvas id="weightChart" width="500" height="180"></canvas>
+          <div id="weightHistoryList" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">SQLite Database & Offline Backup</h2>
+          </div>
+          <p class="muted">
+            All workouts, sets, custom exercises, and body weight logs are stored inside a genuine SQLite database persisted in your browser's IndexedDB.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+            <button id="btnExportDb" class="primary">⬇ Export SQLite Backup (.sqlite)</button>
+            <label style="display:block;">
+              <span class="muted" style="display:block; margin-bottom:4px;">Restore from .sqlite file:</span>
+              <input type="file" id="importDbInput" accept=".sqlite,.db" style="width:100%;" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="view-log">🏋️<span>Workout</span></button>
+    <button class="nav-btn" data-target="view-calendar">📅<span>Calendar</span></button>
+    <button class="nav-btn" data-target="view-reports">📊<span>Reports</span></button>
+    <button class="nav-btn" data-target="view-weight">⚖️<span>Weight & DB</span></button>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
